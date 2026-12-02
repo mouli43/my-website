@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Builder</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #eef1f6; color: #1d2433; }
+  main { display: flex; flex-wrap: wrap; gap: 20px; padding: 16px; max-width: 1200px; margin: auto; }
+  form, #cv { flex: 1 1 340px; min-width: 0; background: #fff; padding: 24px; border-radius: 10px; }
+  label { display: block; margin-bottom: 12px; font-size: .9rem; font-weight: 600; }
+  input, textarea { width: 100%; padding: 8px; margin-top: 4px; font: inherit; border: 1px solid #c5ccd8; border-radius: 6px; }
+  button { padding: 10px 18px; border: 0; border-radius: 6px; background: #2457d6; color: #fff; cursor: pointer; }
+  #cv { font-family: Calibri, Carlito, Arial, sans-serif; color: #222; line-height: 1.45; align-self: flex-start; padding: 40px; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+  #cv h1 { margin: 0; text-align: center; font-size: 2rem; color: #14263f; letter-spacing: .5px; }
+  #cv h1 + p { text-align: center; margin: 6px 0 20px; color: #555; }
+  #cv h2 { font-size: .95rem; letter-spacing: 1.5px; color: #14263f; border-bottom: 1px solid #14263f; padding-bottom: 3px; margin: 18px 0 8px; break-after: avoid; }
+  #cv p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0; }
+  @page { size: A4; margin: 16mm; }
+  @media print { body { background: #fff; } form { display: none; } main { display: block; padding: 0; max-width: none; } #cv { padding: 0; box-shadow: none; border-radius: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <form id="form">
+    <label>Full name<input name="name"></label>
+    <label>Job title<input name="title"></label>
+    <label>Email, phone, city<input name="contact"></label>
+    <label>Summary<textarea name="summary" rows="3"></textarea></label>
+    <label>Education<textarea name="education" rows="3"></textarea></label>
+    <label>Experience<textarea name="experience" rows="4"></textarea></label>
+    <label>Projects<textarea name="projects" rows="3"></textarea></label>
+    <label>Skills<textarea name="skills" rows="2"></textarea></label>
+    <button type="button" onclick="window.print()">Download as PDF</button>
+  </form>
+  <article id="cv"></article>
+</main>
+<script>
+const form = document.getElementById('form');
+const cv = document.getElementById('cv');
+function add(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  cv.appendChild(el);
+}
+function render() {
+  const d = Object.fromEntries(new FormData(form));
+  cv.replaceChildren();
+  add('h1', d.name || 'Your Name');
+  add('p', [d.title, d.contact].filter(Boolean).join('\n'));
+  for (const key of ['summary', 'education', 'experience', 'projects', 'skills']) {
+    if (d[key].trim()) {
+      add('h2', key.toUpperCase());
+      add('p', d[key]);
+    }
+  }
+}
+form.addEventListener('input', render);
+form.addEventListener('submit', e => e.preventDefault());
+render();
+</script>
+</body>
+</html>
